@@ -2,6 +2,8 @@
 name = "AOC_2025"
 edition = "2024"
 
+simplex = "1.0.0"
+
 [[bin]]
 name = "01"
 path = "01/main.rs"
@@ -37,3 +39,10 @@ path = "08/main.rs"
 [[bin]]
 name = "09"
 path = "09/main.rs"
+
+[[bin]]
+name = "10"
+path = "10/main.rs"
+
+[dependencies]
+simplex = "1.0.0"
