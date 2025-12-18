@@ -37,9 +37,8 @@ fn main() {
 
     let values: Vec<_> = transpose.iter().map(|v| v.trim().parse::<u64>()).collect();
     let mut part2 = 0;
-    let mut ops = operators.iter();
     let mut values = values.iter();
-    while let Some(&op) = ops.next() {
+    for op in operators {
         if op == "+" {
             let mut s = 0;
             while let Some(Ok(n)) = values.next() {

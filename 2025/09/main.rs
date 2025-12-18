@@ -10,7 +10,7 @@ struct Point {
 }
 
 impl Point {
-    fn area(self: &Self, other: &Self) -> u64 {
+    fn area(&self, other: &Self) -> u64 {
         let dx = i64::abs_diff(self.x, other.x) + 1;
         let dy = i64::abs_diff(self.y, other.y) + 1;
         dx * dy
@@ -42,18 +42,18 @@ fn find_interval(parts: &Part, pos: i64) -> (Option<usize>, Option<usize>) {
         parts
             .iter()
             .enumerate()
-            .rfind(|&(_, &(k, _))| k <= pos)
+            .rfind(|(_, (k, _))| *k <= pos)
             .map(|p| p.0),
         parts
             .iter()
             .enumerate()
-            .find(|&(_, &(k, _))| k >= pos)
+            .find(|(_, (k, _))| *k >= pos)
             .map(|p| p.0),
     )
 }
 
 fn area_for(parts: &Part, x: i64, height: i64) -> i64 {
-    let (a, b) = find_interval(&parts, x);
+    let (a, b) = find_interval(parts, x);
     let mut area = 0;
     if let Some(a) = a {
         let (i, (_, center, _)) = parts[a];
@@ -85,8 +85,7 @@ fn area_for(parts: &Part, x: i64, height: i64) -> i64 {
             let b = if i == x { b + 1 } else { b };
             let (_, (left, _, _)) = parts[b];
             if let Some(mut max_height) = left {
-                for b in b..parts.len() {
-                    let (i, (left, _, right)) = parts[b];
+                for &(i, (left, _, right)) in parts.iter().skip(b) {
                     if let Some(h) = left
                         && h >= max_height
                     {
@@ -104,7 +103,7 @@ fn area_for(parts: &Part, x: i64, height: i64) -> i64 {
 }
 
 fn insert_pair(parts: &mut Part, pair: (i64, i64), height: i64) {
-    match (find_interval(&parts, pair.0), find_interval(&parts, pair.1)) {
+    match (find_interval(parts, pair.0), find_interval(parts, pair.1)) {
         ((None, None), (None, None)) | ((Some(_), None), (Some(_), None)) => {
             parts.push((pair.0, (None, height, Some(height))));
             parts.push((pair.1, (Some(height), height, None)));

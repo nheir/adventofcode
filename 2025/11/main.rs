@@ -19,7 +19,7 @@ fn explore<'a>(
         .get(start)
         .unwrap_or(&Vec::new())
         .iter()
-        .map(|k| explore(k, end, &links, costs))
+        .map(|k| explore(k, end, links, costs))
         .sum();
     costs.insert(start, res);
     res
@@ -41,7 +41,7 @@ fn explore2<'a>(
         .get(start)
         .unwrap_or(&Vec::new())
         .iter()
-        .map(|k| explore2(k, end, &links, costs))
+        .map(|k| explore2(k, end, links, costs))
         .fold((0, 0, 0, 0), |a, b| {
             (a.0 + b.0, a.1 + b.1, a.2 + b.2, a.3 + b.3)
         });
@@ -64,7 +64,7 @@ fn main() {
         .lines()
         .map(|l| {
             let (key, values) = l.split_once(':').unwrap();
-            let values = values.trim().split_whitespace();
+            let values = values.split_whitespace();
             (key, values.collect())
         })
         .collect();

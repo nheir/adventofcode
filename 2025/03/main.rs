@@ -26,7 +26,7 @@ fn static_friction(s: &str) -> u64 {
         m = m*10 + vals[pos];
         pos += 1;
     }
-    m as u64
+    m
 }
 
 fn main() {

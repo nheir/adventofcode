@@ -12,7 +12,7 @@ struct Vec3 {
 }
 
 impl Vec3 {
-    fn dist(self: &Self, other: &Self) -> i64 {
+    fn dist(&self, other: &Self) -> i64 {
         let dx = self.x - other.x;
         let dy = self.y - other.y;
         let dz = self.z - other.z;
@@ -46,10 +46,10 @@ impl UnionFind {
     fn new(size: usize) -> Self {
         Self {
             uf: (0..size).collect(),
-            size: size
+            size
         }
     }
-    fn union(self: &mut Self, i: usize, j: usize) {
+    fn union(&mut self, i: usize, j: usize) {
         let i = self.find(i);
         let j = self.find(j);
         if i != j {
@@ -58,7 +58,7 @@ impl UnionFind {
         self.uf[i] = j;
     }
 
-    fn find(self: &mut Self, i: usize) -> usize {
+    fn find(&mut self, i: usize) -> usize {
         if self.uf[i] == i {
             i
         } else {
@@ -67,14 +67,14 @@ impl UnionFind {
         }
     }
 
-    fn flatten(self: &mut Self) {
+    fn flatten(&mut self) {
         let len = self.uf.len();
         for i in 0..len {
             self.find(i);
         }
     }
 
-    fn circuits_size(self: &Self) -> Vec<usize> {
+    fn circuits_size(&self) -> Vec<usize> {
         let len = self.uf.len();
         let mut res: Vec<usize> = vec![0;len];
         for i in 0..len {

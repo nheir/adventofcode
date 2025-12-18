@@ -23,7 +23,7 @@ fn next_invalid(v: u64, len: u32, m: u32) -> (u64, u32) {
     if v >= u64::pow(10, len) {
         return next_invalid(v, len + 1, m);
     }
-    if len % m != 0 {
+    if !len.is_multiple_of(m) {
         return next_invalid(v, len + (m - len % m), m);
     }
     let v = u64::max(v, u64::pow(10, len - 1));

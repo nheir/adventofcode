@@ -29,7 +29,7 @@ impl FromStr for Rotate {
         match dir {
             "L" => Ok(Rotate::Left(num)),
             "R" => Ok(Rotate::Right(num)),
-            _ => return Err(ParseRotateError::BadType),
+            _ => Err(ParseRotateError::BadType),
         }
     }
 }
@@ -39,7 +39,7 @@ fn main() {
     let file_path = &args[1];
 
     let contents = fs::read_to_string(file_path).expect("Should have been able to read the file");
-    let (_, count, click) = contents
+    let (_, count, click) = contents.trim()
         .split('\n')
         .filter_map(|ligne| ligne.parse::<Rotate>().ok())
         .map(|r| match r {

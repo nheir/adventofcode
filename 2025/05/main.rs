@@ -33,13 +33,13 @@ impl FromStr for Range {
 }
 
 impl Range {
-    fn intersect(self: &Self, other: &Self) -> bool {
+    fn intersect(&self, other: &Self) -> bool {
         self.start <= other.end && other.start <= self.end
     }
 }
 
 impl RangeSet {
-    fn insert(self: Self, r: Range) -> RangeSet {
+    fn insert(self, r: Range) -> RangeSet {
         let mut res: Vec<Range> = Vec::new();
         let left = self.set.iter().filter(|&s| !r.intersect(s));
         let right = self.set.iter().filter(|&s| r.intersect(s));

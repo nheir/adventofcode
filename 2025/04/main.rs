@@ -10,7 +10,7 @@ fn main() {
     let mut grid: Vec<Vec<u8>> = contents
         .split(|&c| c == b'\n')
         .map(|l| l.to_vec())
-        .filter(|v| v.len() > 0)
+        .filter(|v| !v.is_empty())
         .collect();
 
     let h = grid.len();

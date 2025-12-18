@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::env;
 use std::fs;
 use std::str::FromStr;
@@ -22,7 +21,7 @@ struct Manual {
 enum ParseInputError {}
 
 impl Machine {
-    fn lazy_explore(self: &Self) -> usize {
+    fn lazy_explore(&self) -> usize {
         (0..(1 << self.buttons.len()))
             .map(|n: u16| {
                 (0..self.buttons.len())
