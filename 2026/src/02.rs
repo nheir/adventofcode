@@ -1,77 +1,41 @@
 use std::{
     error::Error,
     io::{self, Read},
-    ops::Sub,
 };
 
-#[derive(Clone, Copy)]
-enum Instruction {
-    Red,
-    Orange,
-    Yellow,
-    Green,
-    Blue,
-    Violet,
+trait Instruction {
+    fn steps_from(self, rhs: Self) -> i64;
 }
 
-impl TryFrom<char> for Instruction {
-    type Error = ();
-
-    fn try_from(value: char) -> Result<Self, Self::Error> {
-        let inst = match value {
-            'r' => Instruction::Red,
-            'o' => Instruction::Orange,
-            'y' => Instruction::Yellow,
-            'g' => Instruction::Green,
-            'b' => Instruction::Blue,
-            'v' => Instruction::Violet,
-            _ => return Err(()),
-        };
-        Ok(inst)
-    }
-}
-
-impl Into<i64> for Instruction {
-    fn into(self) -> i64 {
-        match self {
-            Instruction::Red => 0,
-            Instruction::Orange => 1,
-            Instruction::Yellow => 2,
-            Instruction::Green => 3,
-            Instruction::Blue => 4,
-            Instruction::Violet => 5,
+impl Instruction for char {
+    fn steps_from(self, rhs: Self) -> i64 {
+        let i = "roygbv".find(self).unwrap();
+        let j = "roygbv".find(rhs).unwrap();
+        let diff = i as i64 - j as i64;
+        if diff <= 0 {
+            diff + 6
+        } else {
+            diff
         }
     }
 }
 
-impl Sub for Instruction {
-    type Output = i64;
-    fn sub(self, rhs: Self) -> Self::Output {
-        let lhs: Self::Output = self.into();
-        let rhs: Self::Output = rhs.into();
-        (lhs - rhs - 1).rem_euclid(6) + 1
-    }
-}
-
 fn solve_01(input: &str) -> i64 {
-    let mut start = Instruction::Red;
+    let mut start = 'r';
     let mut sum = 0;
-    for inst in input
-        .chars()
-        .map_while(|c| TryInto::<Instruction>::try_into(c).ok())
-    {
-        sum += inst - start;
+    for inst in input.chars() {
+        sum += inst.steps_from(start);
         start = inst;
     }
     sum
 }
 
-fn solve_02(input: &str) -> usize {
-    let size = input.trim().len();
+fn solve_02(input: &str) -> i64 {
+    let size = input.len() as i64;
     let total = size * 6 - 5;
-    for (i,&c) in ['o', 'y', 'g', 'b', 'v', 'r'].iter().enumerate() {
+    for (i, &c) in ['o', 'y', 'g', 'b', 'v', 'r'].iter().enumerate() {
         if input.contains(c) {
-            return total + i
+            return total + i as i64;
         }
     }
     unreachable!()
@@ -80,10 +44,11 @@ fn solve_02(input: &str) -> usize {
 fn main() -> Result<(), Box<dyn Error>> {
     let mut buf = String::new();
     io::stdin().read_to_string(&mut buf)?;
-    println!("01: {}", solve_01(&buf));
-    println!("02: {}", solve_02(&buf));
+    println!("01: {}", solve_01(buf.trim()));
+    println!("02: {}", solve_02(buf.trim()));
     Ok(())
 }
+
 #[cfg(test)]
 mod test {
     use super::*;
