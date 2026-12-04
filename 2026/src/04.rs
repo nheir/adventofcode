@@ -26,20 +26,14 @@ fn program(barcode: &[u8]) -> usize {
 
 fn solve_01(barcodes: &str) -> usize {
     let mut res = 0;
-    for barcode in barcodes.trim().split('\n') {
+    for barcode in barcodes.lines() {
         res += program(barcode.as_bytes());
     }
     res
 }
 
 fn solve_02(input: &str) -> usize {
-    let input: Vec<u8> = input
-        .trim()
-        .as_bytes()
-        .iter()
-        .filter(|&&c| c != b'\n')
-        .copied()
-        .collect();
+    let input: Vec<u8> = input.lines().flat_map(str::bytes).collect();
     program(&input)
 }
 
@@ -54,9 +48,49 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn example_01() {}
+    const EXAMPLE_1: &str = "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???";
 
     #[test]
-    fn example_02() {}
+    fn example_01() {
+        assert_eq!(solve_01(EXAMPLE_1), 16);
+    }
+
+    #[test]
+    fn example_01_per_line() {
+        for (line, expected) in [
+            ("rgbrgbrgbr", 3),
+            ("?rv", 2),
+            ("o??v???y", 5),
+            ("??bg?v??", 4),
+            ("??b?????", 1),
+            ("???", 1),
+        ] {
+            assert_eq!(program(line.as_bytes()), expected, "{line}");
+        }
+    }
+
+    const EXAMPLE_2: &str = "rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r";
+
+    #[test]
+    fn example_02() {
+        assert_eq!(solve_02(EXAMPLE_2), 16);
+    }
 }
