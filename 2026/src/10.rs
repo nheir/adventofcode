@@ -1,21 +1,14 @@
 use std::{
     cmp::Reverse,
-    collections::{BinaryHeap, HashMap, HashSet, VecDeque},
+    collections::{BinaryHeap, HashSet, VecDeque},
     error::Error,
     io::{self, Read},
 };
 
 use Direction::*;
 
-fn solve_01(input: &str) -> usize {
-    0
-}
-
-fn solve_02(input: &str) -> usize {
-    0
-}
-
 type Vec2 = (usize, usize);
+#[derive(Debug, Clone, Copy)]
 enum Direction {
     Left,
     Right,
@@ -23,12 +16,12 @@ enum Direction {
     Down,
 }
 impl Direction {
-    fn step(&self, (i, j): Vec2) -> Vec2 {
+    fn step(self, (i, j): Vec2) -> Vec2 {
         match self {
-            Direction::Left => (i, j - 1),
-            Direction::Right => (i, j + 1),
-            Direction::Up => (i - 1, j),
-            Direction::Down => (i + 1, j),
+            Left => (i, j - 1),
+            Right => (i, j + 1),
+            Up => (i - 1, j),
+            Down => (i + 1, j),
         }
     }
 }
@@ -64,38 +57,36 @@ impl Group {
         }
     }
 
-    fn path_to_shelter(&self, from: Vec2) -> usize {
+    fn dist_to_shelter(&self) -> Vec<Vec<usize>> {
+        let mut dist = vec![vec![0; self.width]; self.height];
         let mut seen: HashSet<Vec2> = HashSet::new();
-        let mut queue = VecDeque::from([(from, 0)]);
+        let mut queue = VecDeque::new();
+        for i in 0..self.height {
+            for j in 0..self.width {
+                if self.grid[i][j] == b'S' {
+                    queue.push_front(((i, j), 0))
+                }
+            }
+        }
         while let Some((pos, cost)) = queue.pop_back() {
             if seen.contains(&pos) {
                 continue;
             }
             seen.insert(pos);
-            if self.grid[pos.0][pos.1] == b'S' {
-                return cost;
-            }
             if self.grid[pos.0][pos.1] == b'#' {
                 continue;
             }
+            dist[pos.0][pos.1] = cost;
             for d in [Left, Right, Up, Down] {
                 queue.push_front((d.step(pos), cost + 1));
             }
         }
-        unreachable!("shelter unreachable")
+        dist
     }
 
     fn cost_part2(&self) -> usize {
+        let dist = self.dist_to_shelter();
         let mut seen: HashSet<Vec<Vec2>> = HashSet::new();
-        let mut dist: HashMap<Vec2, usize> = HashMap::new();
-        // TODO do it in one pass...
-        for i in 0..self.height {
-            for j in 0..self.width {
-                if self.grid[i][j] != b'#' {
-                    dist.insert((i, j), self.path_to_shelter((i, j)));
-                }
-            }
-        }
         let mut queue = BinaryHeap::from([Reverse((0, (0, self.robots.clone())))]);
         while let Some(Reverse((_, (cost, poss)))) = queue.pop() {
             if seen.contains(&poss) {
@@ -115,7 +106,7 @@ impl Group {
                     .collect();
                 if next != poss {
                     queue.push(Reverse((
-                        cost + next.iter().map(|r| dist.get(r).unwrap()).max().unwrap(),
+                        cost + next.iter().map(|r| dist[r.0][r.1]).max().unwrap(),
                         (cost + 1, next),
                     )));
                 }
@@ -125,7 +116,8 @@ impl Group {
     }
 
     fn cost_part1(&self) -> usize {
-        self.robots.iter().map(|r| self.path_to_shelter(*r)).sum()
+        let dist = self.dist_to_shelter();
+        self.robots.iter().map(|r| dist[r.0][r.1]).sum()
     }
 }
 fn main() -> Result<(), Box<dyn Error>> {
@@ -143,11 +135,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-//
-// [src/10.rs:95:24] cost = 31
-// [src/10.rs:95:24] cost = 32
-// [src/10.rs:95:24] cost = 79
-// [src/10.rs:95:24] cost = 542
 #[cfg(test)]
 mod tests {
     use super::*;
